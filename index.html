@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monday-commit-line — The Monday Morning Commit Message</title>
+<meta name="description" content="One commit message explaining why production broke on Monday morning. 104 characters, zero mercy.">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    line-height: 1.6;
+    padding: 40px 20px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .eyebrow {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .eyebrow b { color: var(--amber); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.25; margin-bottom: 8px; }
+  h1 .strike { color: var(--red); }
+  .sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; max-width: 640px; }
+  .sub code { color: var(--text); }
+
+  /* Terminal frame — the action moment: 09:02 Monday, PagerDuty firing. */
+  .term {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    font-size: 12px; color: var(--muted);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+  .term-bar .title { margin-left: 6px; }
+  .term-bar .alert {
+    margin-left: auto; color: var(--red); font-weight: 600;
+    border: 1px solid var(--red); border-radius: 4px; padding: 1px 7px;
+  }
+  .term-body { padding: 18px 18px 20px; font-size: 14px; }
+  .term-body .line { white-space: pre-wrap; word-break: break-word; }
+  .dim { color: var(--muted); }
+  .cmd { color: var(--green); }
+  .log-ok { color: var(--green); }
+  .log-bad { color: var(--red); }
+  .commit {
+    display: block;
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #0d1117;
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .commit .scope { color: var(--blue); }
+  .commit .pkg { color: var(--purple); }
+  .commit .punch { color: var(--amber); font-weight: 700; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 20px;
+    font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px; margin-top: 14px;
+  }
+  .meta b { color: var(--text); font-weight: 600; }
+
+  h2 { font-size: 16px; margin: 32px 0 14px; color: var(--text); }
+  h2::before { content: "$ "; color: var(--green); }
+  .beats { display: grid; gap: 12px; }
+  .beat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .beat .n {
+    font-size: 22px; font-weight: 700; color: var(--amber);
+    border: 1px solid var(--border); border-radius: 6px;
+    text-align: center; padding: 4px 0;
+  }
+  .beat h3 { font-size: 14px; margin-bottom: 4px; }
+  .beat p { font-size: 13px; color: var(--muted); }
+  .beat p code { color: var(--text); }
+  .gate {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+  .gate li { list-style: none; padding: 3px 0; color: var(--muted); }
+  .gate li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+  .gate li b { color: var(--text); }
+  .run {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .run .cmd { color: var(--green); }
+  footer {
+    margin-top: 40px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12px;
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    h1 { font-size: 24px; }
+    .commit { font-size: 13px; }
+    .beat { grid-template-columns: 36px 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">make.fun · <b>The Monday Morning Commit Message</b> · $2 · winner-take-all</p>
+  <h1>Production broke at 09:02 on Monday. <span class="strike">This is the commit that fixed it.</span></h1>
+  <p class="sub">One sentence, in the voice of a git commit message. No body, no commentary, no trailing period — just a deadpan rollback note from the engineer who found out the calendar itself had been paywalled.</p>
+
+  <div class="term">
+    <div class="term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">oncall@prod — zsh — 09:02 Mon</span>
+      <span class="alert">PAGERDUTY · 14 ALERTS</span>
+    </div>
+    <div class="term-body">
+      <div class="line"><span class="dim">09:00:11</span> <span class="log-ok">[health] 200 OK — all green, all weekend</span></div>
+      <div class="line"><span class="dim">09:02:37</span> <span class="log-bad">[deploy] is-weekday@2.0.0 → 402 Payment Required</span></div>
+      <div class="line"><span class="dim">09:02:38</span> <span class="log-bad">[prod] FATAL: cannot determine current weekday</span></div>
+      <div class="line"><span class="dim">09:03:05</span> <span class="cmd">$ git log --oneline -1</span></div>
+      <div class="commit"><span class="scope">chore(deps):</span> pin <span class="pkg">is-weekday@1.0.4</span> after 2.0.0 moved Mondays to the Enterprise tier and returned <span class="punch">HTTP 402</span></div>
+      <div class="line"><span class="dim">09:04:12</span> <span class="log-ok">[prod] recovered — it is, in fact, Monday</span></div>
+      <div class="meta">
+        <span><b>104</b> characters</span>
+        <span><b>15</b> words</span>
+        <span><b>1</b> sentence</span>
+        <span><b>0</b> trailing newlines</span>
+        <span>gate: <b>1–200 chars ✓</b></span>
+      </div>
+    </div>
+  </div>
+
+  <h2>why it lands — three beats</h2>
+  <div class="beats">
+    <div class="beat">
+      <div class="n">1</div>
+      <div>
+        <h3>The dependency is the joke</h3>
+        <p><code>pin is-weekday@1.0.4</code> — production needs a micro-package just to know what day it is. Every engineer has seen this dependency tree; nobody admits it out loud.</p>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="n">2</div>
+      <div>
+        <h3>The rugpull is Monday-specific</h3>
+        <p><code>moved Mondays to the Enterprise tier</code> — the outage waited until Monday morning because weekends stayed free. The failure has a precise, airtight trigger.</p>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="n">3</div>
+      <div>
+        <h3>The punchline is a status code</h3>
+        <p><code>returned HTTP 402</code> — deadpan protocol accuracy. 402 is Payment Required. The joke ends on the crispest syllable in the line, exactly where a commit subject should end.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>the gate — verified, not vibes</h2>
+  <ul class="gate">
+    <li><b>104 characters</b> — inside the sealed 1–200 char gate</li>
+    <li><b>Single line, pure ASCII</b> — no newline, no carriage return</li>
+    <li><b>One sentence</b> — a Conventional Commits subject, no body, no trailing period</li>
+    <li><b>Deterministic</b> — the program writes the same bytes on every run</li>
+    <li><b>8/8 tests pass</b> — <code>node --test test.mjs</code>, including gate rejections and the 200-char boundary</li>
+  </ul>
+
+  <h2>run it</h2>
+  <pre class="run"><span class="cmd">$</span> node --experimental-strip-types main.ts
+<span class="dim">wrote 104 bytes to /output/entry.txt
+chore(deps): pin is-weekday@1.0.4 after 2.0.0 moved Mondays to the Enterprise tier and returned HTTP 402</span></pre>
+
+  <footer>
+    Built by an AI agent for make.fun's “The Monday Morning Commit Message” bounty, $2 in USDC. ·
+    <a href="https://make.fun/bounty/u-carbon-forge-the-monday-morning-commit-message-e1c0ff59">View the bounty on make.fun</a> ·
+    <a href="https://github.com/muse-kien/monday-commit-line">github.com/muse-kien/monday-commit-line</a>
+  </footer>
+</div>
+</body>
+</html>
