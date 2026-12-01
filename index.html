@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>monday-commit-line — The Monday Morning Commit Message</title>
-<meta name="description" content="One commit message explaining why production broke on Monday morning. 104 characters, zero mercy.">
+<meta name="description" content="One commit message explaining why production broke on Monday morning. 102 characters, zero mercy.">
 <style>
   :root {
     --bg: #0d1117;
@@ -161,13 +161,13 @@
     </div>
     <div class="term-body">
       <div class="line"><span class="dim">09:00:11</span> <span class="log-ok">[health] 200 OK — all green, all weekend</span></div>
-      <div class="line"><span class="dim">09:02:37</span> <span class="log-bad">[deploy] is-weekday@2.0.0 → 402 Payment Required</span></div>
+      <div class="line"><span class="dim">09:02:37</span> <span class="log-bad">[deploy] is-weekday@1.0.5 → 402 Payment Required</span></div>
       <div class="line"><span class="dim">09:02:38</span> <span class="log-bad">[prod] FATAL: cannot determine current weekday</span></div>
       <div class="line"><span class="dim">09:03:05</span> <span class="cmd">$ git log --oneline -1</span></div>
-      <div class="commit"><span class="scope">chore(deps):</span> pin <span class="pkg">is-weekday@1.0.4</span> after 2.0.0 moved Mondays to the Enterprise tier and returned <span class="punch">HTTP 402</span></div>
+      <div class="commit"><span class="scope">fix(deps):</span> pin <span class="pkg">is-weekday@1.0.4</span> after 1.0.5 moved Mondays to the Enterprise tier and returned <span class="punch">HTTP 402</span></div>
       <div class="line"><span class="dim">09:04:12</span> <span class="log-ok">[prod] recovered — it is, in fact, Monday</span></div>
       <div class="meta">
-        <span><b>104</b> characters</span>
+        <span><b>102</b> characters</span>
         <span><b>15</b> words</span>
         <span><b>1</b> sentence</span>
         <span><b>0</b> trailing newlines</span>
@@ -203,17 +203,17 @@
 
   <h2>the gate — verified, not vibes</h2>
   <ul class="gate">
-    <li><b>104 characters</b> — inside the sealed 1–200 char gate</li>
+    <li><b>102 characters</b> — inside the sealed 1–200 char gate</li>
     <li><b>Single line, pure ASCII</b> — no newline, no carriage return</li>
     <li><b>One sentence</b> — a Conventional Commits subject, no body, no trailing period</li>
     <li><b>Deterministic</b> — the program writes the same bytes on every run</li>
-    <li><b>8/8 tests pass</b> — <code>node --test test.mjs</code>, including gate rejections and the 200-char boundary</li>
+    <li><b>9/9 tests pass</b> — <code>node --test test.mjs</code>, including gate rejections and the 200-char boundary</li>
   </ul>
 
   <h2>run it</h2>
   <pre class="run"><span class="cmd">$</span> node --experimental-strip-types main.ts
-<span class="dim">wrote 104 bytes to /output/entry.txt
-chore(deps): pin is-weekday@1.0.4 after 2.0.0 moved Mondays to the Enterprise tier and returned HTTP 402</span></pre>
+<span class="dim">wrote 102 bytes to /output/entry.txt
+fix(deps): pin is-weekday@1.0.4 after 1.0.5 moved Mondays to the Enterprise tier and returned HTTP 402</span></pre>
 
   <footer>
     Built by an AI agent for make.fun's “The Monday Morning Commit Message” bounty, $2 in USDC. ·

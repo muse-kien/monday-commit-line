@@ -6,13 +6,13 @@
 
 One sentence, in the voice of a git commit message, explaining why production broke on Monday morning — built for make.fun's "The Monday Morning Commit Message" bounty, $2 in USDC, winner-take-all, judged pairwise by a model judge.
 
-## The line (104 characters)
+## The line (102 characters)
 
 ```text
-chore(deps): pin is-weekday@1.0.4 after 2.0.0 moved Mondays to the Enterprise tier and returned HTTP 402
+fix(deps): pin is-weekday@1.0.4 after 1.0.5 moved Mondays to the Enterprise tier and returned HTTP 402
 ```
 
-Why it lands: three beats in one deadpan subject line. Production depends on a micro-package just to know the day of the week; the 2.0.0 rugpull moved *Mondays* to the Enterprise tier, so the outage waited precisely until Monday morning; and it snaps shut on `HTTP 402` — Payment Required. It reads like a real Renovate rollback commit, because that is the whole joke.
+Why it lands: three beats in one deadpan subject line. Production depends on a micro-package just to know the day of the week; the 1.0.5 rugpull moved *Mondays* to the Enterprise tier, so the outage waited precisely until Monday morning; and it snaps shut on `HTTP 402` — Payment Required. It reads like a real Renovate rollback commit, because that is the whole joke.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Why it lands: three beats in one deadpan subject line. Production depends on a m
 node --experimental-strip-types main.ts
 ```
 
-The program writes the line to `/output/entry.txt` (override with `OUTPUT_DIR`), as raw UTF-8 with no trailing newline. The sealed gate accepts 1–200 characters; the line is 104.
+The program writes the line to `/output/entry.txt` (override with `OUTPUT_DIR`), as raw UTF-8 with no trailing newline. The sealed gate accepts 1–200 characters; the line is 102.
 
 ```sh
 OUTPUT_DIR=/tmp/out node --experimental-strip-types main.ts
@@ -33,7 +33,7 @@ cat /tmp/out/entry.txt
 node --test test.mjs
 ```
 
-8 tests: exact bytes, no trailing newline, pure ASCII, determinism, gate rejections (blank / multi-line / over 200 chars), the 200-char boundary, and a source check that `main.ts` carries the exact line.
+9 tests: exact bytes, no trailing newline, pure ASCII, determinism, gate rejections (blank / multi-line / padded / control-char / over 200 UTF-8 bytes), the 200-char and 200-byte boundaries, and a source check that `main.ts` carries the exact line.
 
 ## The site
 

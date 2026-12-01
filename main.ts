@@ -1,25 +1,10 @@
 // Monday Morning Commit Message — make.fun entry
-// Competition: u-carbon-forge-the-monday-morning-commit-message-e1c0ff59
-//
-// The program writes exactly ONE line to /output/entry.txt: a single
-// git commit subject line, in deadpan Conventional Commits voice,
-// explaining why production broke on Monday morning. No trailing
-// newline, no body, no commentary — the sealed gate only accepts
-// 1..200 UTF-8 characters, so the writer validates before it writes.
-//
-// The joke, in three beats (see design spec):
-//   1. `pin is-weekday@1.0.4` — production depends on a micro-package
-//      just to know what day it is.
-//   2. `moved Mondays to the Enterprise tier` — the 2.0.0 rugpull
-//      monetized a calendar day, so the outage waited until Monday.
-//   3. `returned HTTP 402` — deadpan protocol accuracy; 402 is
-//      Payment Required. The punchline lands on the last token.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ENTRY_LINE =
-  "chore(deps): pin is-weekday@1.0.4 after 2.0.0 moved Mondays to the Enterprise tier and returned HTTP 402";
+  "fix(deps): pin is-weekday@1.0.4 after 1.0.5 moved Mondays to the Enterprise tier and returned HTTP 402";
 
 // The sealed gate accepts 1..200 characters; keep a hard margin below it.
 export const GATE_MAX_CHARS = 200;
@@ -28,7 +13,6 @@ export const GATE_RULES = {
   minChars: 1,
   maxChars: GATE_MAX_CHARS,
   singleLine: true,
-  trailingNewline: false,
 } as const;
 
 export type GateFailure = {
@@ -39,17 +23,36 @@ export type GateFailure = {
 /** Return every gate rule the line breaks, or an empty list when it passes. */
 export function gateFailures(line: string): GateFailure[] {
   const failures: GateFailure[] = [];
-  if (line.length < GATE_RULES.minChars || line.trim().length === 0) {
+  // The gate counts UTF-8 bytes, not UTF-16 code units.
+  const bytes = Buffer.byteLength(line, "utf8");
+  if (bytes < GATE_RULES.minChars || line.trim().length === 0) {
     failures.push({ rule: "non-blank", detail: "entry must not be blank" });
   }
-  if (line.length > GATE_RULES.maxChars) {
+  if (bytes > GATE_RULES.maxChars) {
     failures.push({
       rule: "max-chars",
-      detail: `entry is ${line.length} chars, gate allows at most ${GATE_RULES.maxChars}`,
+      detail: `entry is ${bytes} UTF-8 bytes, gate allows at most ${GATE_RULES.maxChars}`,
     });
   }
-  if (line.includes("\n") || line.includes("\r")) {
+  if (
+    line.includes("\n") ||
+    line.includes("\r") ||
+    line.includes("\u2028") ||
+    line.includes("\u2029")
+  ) {
     failures.push({ rule: "single-line", detail: "entry must be one line" });
+  }
+  if (line !== line.trim()) {
+    failures.push({
+      rule: "no-surrounding-whitespace",
+      detail: "entry must not start or end with whitespace",
+    });
+  }
+  if (/[\u0000-\u001f\u007f]/.test(line)) {
+    failures.push({
+      rule: "no-control-chars",
+      detail: "entry must not contain control characters",
+    });
   }
   return failures;
 }
@@ -81,14 +84,29 @@ export function emitEntry(line: string, outDir: string): number {
   return Buffer.byteLength(line, "utf8");
 }
 
-function main(): void {
+export function main(): void {
   const outDir = process.env.OUTPUT_DIR ?? "/output";
   const bytes = emitEntry(ENTRY_LINE, outDir);
   console.log(`wrote ${bytes} bytes to ${join(outDir, "entry.txt")}`);
   console.log(ENTRY_LINE);
 }
 
-const entryPoint = process.argv[1] ? resolve(process.argv[1]) : "";
-if (entryPoint === fileURLToPath(import.meta.url)) {
+export default main;
+
+// Compare canonical (symlink-resolved) paths so a symlinked sandbox
+// mount cannot silently skip main(); fall back to lexical paths.
+function isEntryPoint(): boolean {
+  const argvPath = process.argv[1];
+  if (!argvPath) return false;
+  try {
+    return (
+      realpathSync(argvPath) === realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return resolve(argvPath) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isEntryPoint()) {
   main();
 }
